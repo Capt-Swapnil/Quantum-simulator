@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "quantum-sim"
+version = "0.1.0"
+description = "Quantum Information Protocol Simulator (Phase 1 simulation layer)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "qiskit>=1.2",
+    "qiskit-aer>=0.17.2,<0.18",
+    "numpy>=1.23",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[tool.setuptools.packages.find]
+include = ["quantum_sim*"]
+exclude = ["quantum_sim.tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "quantum_sim/tests"]
