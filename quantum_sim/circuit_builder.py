@@ -149,9 +149,11 @@ def build_superdense(message: str = "00", upto_step: int = 1) -> QuantumCircuit:
         qc.cx(alice[0], bob[0])
         qc.h(alice[0])
     if upto_step >= 4:
-        # Qiskit displays classical bit 1 left of bit 0; map qubits explicitly.
-        qc.measure(alice[0], decoded[1])
-        qc.measure(bob[0], decoded[0])
+        # Measure in clbit-index order (alice -> decoded[0], bob -> decoded[1]).
+        # Qiskit displays little-endian bitstrings (decoded[1] decoded[0]), which
+        # quantum_sim.measurement.interpret reverses back into the sent message.
+        qc.measure(alice[0], decoded[0])
+        qc.measure(bob[0], decoded[1])
     return qc
 
 
@@ -190,4 +192,33 @@ def build_swapping(upto_step: int = 1) -> QuantumCircuit:
             qc.z(bob[0])
     # Step 4 is reserved as the protocol's final/verification stage; no
     # additional gates belong here because verification is outside this module.
+    return qc
+
+
+def build_swapping_deferred(upto_step: int = 3) -> QuantumCircuit:
+    """Build a measurement-free entanglement-swapping circuit for statevector checks.
+
+    Steps: 1 create Alice–Charlie and Charlie–Bob Bell pairs;
+    2 Charlie's Bell-basis operations without measurement (pre-branching state);
+    3–4 coherent CX/CZ corrections on Bob controlled by Charlie's qubits.
+    """
+    _validate_step(upto_step, _SWAPPING_STEPS)
+    alice = QuantumRegister(1, "alice")
+    charlie_1 = QuantumRegister(1, "charlie_1")
+    charlie_2 = QuantumRegister(1, "charlie_2")
+    bob = QuantumRegister(1, "bob")
+    qc = QuantumCircuit(alice, charlie_1, charlie_2, bob,
+                        name="entanglement_swapping_deferred")
+
+    if upto_step >= 1:
+        qc.h(alice[0])
+        qc.cx(alice[0], charlie_1[0])
+        qc.h(charlie_2[0])
+        qc.cx(charlie_2[0], bob[0])
+    if upto_step >= 2:
+        qc.cx(charlie_1[0], charlie_2[0])
+        qc.h(charlie_1[0])
+    if upto_step >= 3:
+        qc.cx(charlie_2[0], bob[0])
+        qc.cz(charlie_1[0], bob[0])
     return qc

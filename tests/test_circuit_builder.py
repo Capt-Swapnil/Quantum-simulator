@@ -2,7 +2,7 @@
 import pytest
 from quantum_sim.circuit_builder import (
     build_teleportation, build_teleportation_deferred,
-    build_superdense, build_swapping,
+    build_superdense, build_swapping, build_swapping_deferred,
 )
 
 
@@ -35,6 +35,13 @@ def test_swapping_register_roles():
     qc = build_swapping(2)
     names = [reg.name for reg in qc.qregs]
     assert names == ["alice", "charlie_1", "charlie_2", "bob"]
+
+
+def test_deferred_swapping_has_no_measurements():
+    qc = build_swapping_deferred(4)
+    assert not any(item.operation.name == "measure" for item in qc.data)
+    assert any(item.operation.name == "cz" for item in qc.data)
+    assert [reg.name for reg in qc.qregs] == ["alice", "charlie_1", "charlie_2", "bob"]
 
 
 @pytest.mark.parametrize("step", [0, 5])

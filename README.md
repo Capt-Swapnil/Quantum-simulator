@@ -38,6 +38,31 @@ counts = run_shots(build_superdense("11", upto_step=4), shots=1024)
 
 ---
 
+## State Analysis Tools (`quantum_sim/state_analysis.py`)
+
+Component C of Phase 1: reduced-state extraction (`reduced_state`), state fidelity (`fidelity`), single-qubit Bloch vectors (`bloch_vector`), subsystem purity (`purity`), outcome projection (`project_outcome`), and all-4-outcome entanglement-swapping verification (`verify_swapping_outcomes`).
+
+```python
+from quantum_sim import (
+    build_swapping_deferred,
+    build_teleportation_deferred,
+    bloch_vector,
+    fidelity,
+    get_statevector,
+    reduced_state,
+    verify_swapping_outcomes,
+)
+
+sv = get_statevector(build_teleportation_deferred("|+i>", upto_step=4))
+bob_rho = reduced_state(sv, [2])
+print("Bob Bloch vector:", bloch_vector(bob_rho))
+
+swap_sv = get_statevector(build_swapping_deferred(upto_step=2))
+print("Swapping outcomes:", verify_swapping_outcomes(swap_sv))
+```
+
+---
+
 ## Measurement Handler (`quantum_sim/measurement.py`)
 
 Component D of Phase 1, owned by Samruddhi.
@@ -92,7 +117,7 @@ For swapping, `(m1, m2)` also names Charlie's Bell outcome: (0,0) Φ⁺, (1,0) �
 
 #### Superdense coding
 
-Message `xz` means Alice applies X^x then Z^z to her qubit. Bob undoes the Bell pair with CX(alice, bob) then H(alice), and measures **bob's qubit into clbit 0** and **Alice's qubit into clbit 1**. The decoded message is `f"{m1}{m2}"`, which is the **reverse** of the printed Qiskit string: the bitstring `"01"` decodes to message `10`. Message 11 is encoded as ZX; Y differs only by a global phase.
+Encoding convention: `00` -> `I`, `01` -> `X`, `10` -> `Z`, `11` -> `ZX` on Alice's qubit (`Y = iXZ` differs only by a global phase). Bob undoes the Bell pair with `CX(alice, bob)` then `H(alice)`, and measures **Alice's qubit into clbit 0** and **Bob's qubit into clbit 1**. Because Qiskit prints little-endian bitstrings (`clbit1 clbit0`), bitstring `"01"` decodes to `"10"` and `"10"` decodes to `"01"` via `f"{m1}{m2}"`.
 
 ### Usage
 
