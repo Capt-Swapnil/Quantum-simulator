@@ -80,7 +80,7 @@ bitstring:    "1  0  1"   ->  clbit0 = 1, clbit1 = 0, clbit2 = 1
 
 If a circuit uses several `ClassicalRegister`s, Aer puts spaces between them and the register added last appears leftmost. The handler strips the spaces and reverses the string, which always gives global clbit order.
 
-### API
+### All APIs
 
 | Function | What it does |
 | --- | --- |
